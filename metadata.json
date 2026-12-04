@@ -1,0 +1,8 @@
+{
+  "name": "DEKA Studio Planner & Wall Configurator",
+  "description": "Broadcast studio architectural wall configurator, 16:9 camera framing simulator, 3D floor plan rig planner, and 150 DPI print split schedule tool.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

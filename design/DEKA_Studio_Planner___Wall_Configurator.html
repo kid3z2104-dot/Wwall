@@ -1,0 +1,841 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEKA Studio Planner &amp; Wall Configurator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cf2176e50e426050===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C5A065',
+        'on-primary': '#121316',
+        'primary-container': '#2D2518',
+        'on-primary-container': '#E8C082',
+        'secondary': '#9CA3AF',
+        'on-secondary': '#121316',
+        'surface': '#121316',
+        'surface-container-lowest': '#0C0D0F',
+        'surface-container-low': '#16181C',
+        'surface-container': '#1A1C20',
+        'surface-container-high': '#22252B',
+        'surface-container-highest': '#2A2D34',
+        'on-surface': '#F5F6F8',
+        'on-surface-variant': '#9CA3AF',
+        'outline': '#2A2D34',
+        'outline-variant': '#3A3E47',
+        'success': '#22C55E',
+        'on-success': '#071A0E',
+        'success-container': '#12291B',
+        'on-success-container': '#4ADE80',
+        'warning': '#F59E0B',
+        'on-warning': '#1A1204',
+        'error': '#EF4444',
+        'on-error': '#1F0909',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    /* Custom range slider for broadcast engineering precision */
+    input[type="range"].deka-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 9999px;
+      background: #2A2D34;
+      outline: none;
+    }
+    input[type="range"].deka-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #C5A065;
+      border: 2px solid #121316;
+      cursor: pointer;
+    }
+    input[type="range"].deka-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #C5A065;
+      border: 2px solid #121316;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- Root Workstation Shell -->
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+
+    <!-- 1. TOP BAR (48px height) -->
+    <header class="h-12 bg-surface-container border-b border-outline px-gutter-lg flex items-center justify-between gap-gutter-md shrink-0">
+      <!-- Left: DEKA Brand Logo + Project Dropdown -->
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-7 h-7 rounded-sm bg-primary-container border border-primary flex items-center justify-center">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 3H8.5C11.5376 3 14 5.46243 14 8.5C14 11.5376 11.5376 14 8.5 14H2V3Z" stroke="#C5A065" stroke-width="1.6"></path>
+              <path d="M5 6.5H8.5C9.60457 6.5 10.5 7.39543 10.5 8.5C10.5 9.60457 9.60457 10.5 8.5 10.5H5V6.5Z" fill="#C5A065"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">DEKA</span>
+        </div>
+
+        <div class="h-4 w-px bg-outline shrink-0"></div>
+
+        <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-surface-container-high border border-outline hover:border-outline-variant transition-colors duration-state-change min-w-0" aria-label="Select studio project">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface truncate">DEKA_Main_Studio_v5 — 4,000 × 2,500 mm</span>
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <!-- Center: View Mode Segmented Control -->
+      <nav aria-label="Canvas view modes" class="hidden xl:flex items-center">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" role="tablist" class="inline-flex items-center gap-1 p-1 rounded bg-surface-container-lowest border border-outline">
+          <button role="tab" type="button" data-view-mode="elevation" aria-selected="false" class="view-mode-btn inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md" class="font-label text-label-md">2D Elevation</span>
+          </button>
+          <button role="tab" type="button" data-view-mode="framing" aria-selected="true" class="view-mode-btn inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-primary text-on-primary transition-colors duration-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md" class="font-label text-label-md">16:9 Camera Framing</span>
+          </button>
+          <button role="tab" type="button" data-view-mode="floorplan" aria-selected="false" class="view-mode-btn inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md" class="font-label text-label-md">3D Studio Floor Plan</span>
+          </button>
+          <button role="tab" type="button" data-view-mode="print" aria-selected="false" class="view-mode-btn inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Print Split Schedule</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Right: Resolution Badge + Verify Seam Delta + Primary Export -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-surface-container-high border border-outline whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">150 DPI Print-Ready</span>
+        </span>
+
+        <!-- COMPONENT: button-secondary -->
+        <button id="btn-verify-seam" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-1.5 rounded bg-surface-container-high text-on-surface border border-outline hover:border-outline-variant hover:bg-surface-container-highest transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Verify Seam Delta</span>
+        </button>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button id="btn-export-cad" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-primary text-on-primary hover:bg-on-primary-container transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Export Print &amp; CAD Package</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-COLUMN WORKSPACE -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+
+      <!-- 2. LEFT SIDEBAR (280px width — Layers & Studio Assets) -->
+      <aside aria-label="Layers and Studio Assets" class="w-full lg:w-72 shrink-0 bg-surface-container border-b lg:border-b-0 lg:border-r border-outline flex flex-col" style="width: 280px;">
+        <!-- Sidebar Tabs -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col flex-1">
+          <div role="tablist" aria-label="Left panel tabs" class="grid grid-cols-2 border-b border-outline bg-surface-container">
+            <button role="tab" type="button" id="tab-wall-layers" aria-selected="true" aria-controls="panel-wall-layers" tabindex="0" class="sidebar-tab py-gutter-sm px-gutter-sm border-b-2 border-primary text-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Wall Layers</span>
+            </button>
+            <button role="tab" type="button" id="tab-studio-gear" aria-selected="false" aria-controls="panel-studio-gear" tabindex="-1" class="sidebar-tab py-gutter-sm px-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Equipment &amp; 3D Gear</span>
+            </button>
+          </div>
+
+          <!-- Tab 1: Wall Layers -->
+          <div role="tabpanel" id="panel-wall-layers" aria-labelledby="tab-wall-layers" class="p-gutter-md flex flex-col gap-gutter-sm flex-1">
+            <div class="flex items-center justify-between pb-gutter-xs border-b border-outline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Architectural Elevation Tree</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">6 Zones</span>
+            </div>
+
+            <ul class="flex flex-col gap-gutter-xs" aria-label="Wall layer hierarchy">
+              <!-- Layer 1 -->
+              <li class="layer-row group flex items-center justify-between gap-1.5 px-gutter-sm py-1.5 rounded bg-surface-container-high border border-outline hover:border-outline-variant">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2 h-2 rounded-sm bg-surface-container-lowest border border-outline-variant shrink-0" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Upper Matte Zone</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">&gt;1,600 mm — Plain Charcoal</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="toggle-eye w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle visibility Upper Matte Zone">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                  </button>
+                  <button type="button" class="toggle-lock w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle lock Upper Matte Zone">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                  </button>
+                </div>
+              </li>
+
+              <!-- Layer 2 -->
+              <li class="layer-row group flex items-center justify-between gap-1.5 px-gutter-sm py-1.5 rounded bg-surface-container-high border border-outline hover:border-outline-variant">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2 h-2 rounded-sm bg-surface-container-low border border-outline-variant shrink-0" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">MC Central Hero Zone</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1,200 mm — Quiet Matte Backdrop</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="toggle-eye w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle visibility MC Central Hero Zone">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                  </button>
+                  <button type="button" class="toggle-lock w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle lock MC Central Hero Zone">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock_open</span>
+                  </button>
+                </div>
+              </li>
+
+              <!-- Layer 3 (Active / Selected) -->
+              <li class="layer-row group flex items-center justify-between gap-1.5 px-gutter-sm py-1.5 rounded bg-primary-container border border-primary">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2 h-2 rounded-sm bg-primary shrink-0" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container leading-tight">Sculpted Travertine Wave Ribbon</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">3D Overhang + 5mm Bronze Nose</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="toggle-eye w-5 h-5 rounded-sm flex items-center justify-center text-primary hover:bg-surface-container-highest" aria-label="Toggle visibility Sculpted Travertine Wave Ribbon">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                  </button>
+                  <button type="button" class="toggle-lock w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle lock Sculpted Travertine Wave Ribbon">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock_open</span>
+                  </button>
+                </div>
+              </li>
+
+              <!-- Layer 4 -->
+              <li class="layer-row group flex items-center justify-between gap-1.5 px-gutter-sm py-1.5 rounded bg-surface-container-high border border-outline hover:border-outline-variant">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2 h-2 rounded-sm bg-surface-container-highest border border-outline-variant shrink-0" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Left &amp; Right Architectural Wings</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1,400 mm each</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="toggle-eye w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle visibility Architectural Wings">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                  </button>
+                  <button type="button" class="toggle-lock w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle lock Architectural Wings">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                  </button>
+                </div>
+              </li>
+
+              <!-- Layer 5 -->
+              <li class="layer-row group flex items-center justify-between gap-1.5 px-gutter-sm py-1.5 rounded bg-surface-container-high border border-outline hover:border-outline-variant">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2 h-2 rounded-sm bg-on-primary-container border border-outline-variant shrink-0" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Espresso Walnut Fluted Slats</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">16 Half-Round Flutes</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="toggle-eye w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle visibility Espresso Walnut Fluted Slats">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                  </button>
+                  <button type="button" class="toggle-lock w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle lock Espresso Walnut Fluted Slats">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock_open</span>
+                  </button>
+                </div>
+              </li>
+
+              <!-- Layer 6 -->
+              <li class="layer-row group flex items-center justify-between gap-1.5 px-gutter-sm py-1.5 rounded bg-surface-container-high border border-outline hover:border-outline-variant">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-2 h-2 rounded-sm bg-surface-container-lowest border border-outline-variant shrink-0" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Faux-Floor Transition Strip</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">200 mm Black Fabric</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" class="toggle-eye w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle visibility Faux-Floor Transition Strip">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                  </button>
+                  <button type="button" class="toggle-lock w-5 h-5 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" aria-label="Toggle lock Faux-Floor Transition Strip">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                  </button>
+                </div>
+              </li>
+            </ul>
+
+            <!-- Layer Summary Footer -->
+            <div class="mt-auto pt-gutter-md border-t border-outline flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Wall Span</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">4,000 × 2,500 mm</span>
+            </div>
+          </div>
+
+          <!-- Tab 2: Equipment & 3D Gear (hidden by default) -->
+          <div role="tabpanel" id="panel-studio-gear" aria-labelledby="tab-studio-gear" class="p-gutter-md flex flex-col gap-gutter-sm flex-1 hidden">
+            <div class="flex items-center justify-between pb-gutter-xs border-b border-outline">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Draggable Rig Assets</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">5 Items</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Gear 1 -->
+              <article draggable="true" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-high border border-outline hover:border-primary cursor-grab transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbQetakLqlRxRhzTrl-spK92D6LdDvk4VnbRqHNlpnRcXdjkHzFJJw-bk4P_PWXYHQuUjYaISvhuFgzGk1kUnQIKu8rxYdYvNsfRTBMDYa6Llmw5iRIP0jvSaEpsq5s4Fcblsv-oJGVOM4WO5aDNSVOo6L7pMRyBRvIhia-jd-6S5hczm38SyZX3CPSIYPOQl1IIUu0Aj2vz-UO6cB9mCBlPmbpUUHNqoRl4vMliYesjLVbzsTnaZ5RPd7" alt="Blackmagic Studio 6K Pro camera" class="w-12 h-12 rounded-sm object-cover shrink-0 border border-outline" data-stitch-original-src="2463e5c428cf27b5===../../images/gear_blackmagic_6k.jpg">
+                <div class="min-w-0 flex-1">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Blackmagic Studio 6K Pro</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">EF Mount • Primary Cam A</p>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+              </article>
+
+              <!-- Gear 2 -->
+              <article draggable="true" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-high border border-outline hover:border-primary cursor-grab transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8rUEh64NUXXTrw3hAPRfZlWDOExZ0aD24chN4_QBW366sM_6q7HVPVKs0RwUmBUyNvTvRWFvVDHZyKBr1kHxI9-1dYjqq6RMPLWlefFDf6zMxcqik4NIDyN7k2sXsFTSSeqCKVQuh7gUbjUjwDOal8qB_b6iirSh9J1WWSTkTaC-tBTi8HgMicQB2s2qdPnBtgdlEScK21n-gjQ5I8mxWQV7JWaETX53qsXx4oLRf_qrL2MK7bYa17IEm" alt="Amaran 200xS studio COB light" class="w-12 h-12 rounded-sm object-cover shrink-0 border border-outline" data-stitch-original-src="f847195a99d9fda1===../../images/gear_amaran_200xs.jpg">
+                <div class="min-w-0 flex-1">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Amaran 200xS</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">200W Bi-Color Key Light</p>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+              </article>
+
+              <!-- Gear 3 -->
+              <article draggable="true" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-high border border-outline hover:border-primary cursor-grab transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBY1BJblew1Pb9nNc5Lp7XOaFi78v23bIeIrU_033Y-NBUVh4zuZSatLLayuLSZoelBj-NZp-lx7KRzLTqK1mcRmz7kYNmn09_SUCXL3Dq8j31VjmK6oLPE0tli32QVE9U7CAxvIyCIJNe9tE3LHDTX6kKoDzB0z2OLmisCava_VXfuHzZgSPBKdOIzFzAOkWjkvtAvTtWJ71bMXi7B0EstKpuBm2o2EfSZgcpClKhvyl3Sjj-05wbwkLtqBQ" alt="Godox LP600Bi LED panel" class="w-12 h-12 rounded-sm object-cover shrink-0 border border-outline" data-stitch-original-src="64e65841d228b98a===../../images/gear_godox_lp600bi.jpg">
+                <div class="min-w-0 flex-1">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Godox LP600Bi</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rim / Hair Fill Panel</p>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+              </article>
+
+              <!-- Gear 4 -->
+              <article draggable="true" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-high border border-outline hover:border-primary cursor-grab transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWzDnQlR4QFMCa3XtABudf_-AmdrOVH5DQEdRdsALesC9WZ9r3j1RFRJ0Qp0EmuZuDH-egGDdOXr6dT-i1g368ejliWti6Ji7kdsWk0MZ0jouAsvK-7n0mQYWGoY5IjnrDyejV9jC6XjtMASzmNVU3hsDjkP3XvtdP-XPIYGi0Js02I7rgDiQvylWh7y4vkmg2oGb42ZlS8rTQ1-YW6ISu2lBGv08mie5dkCt7S4nSHZOwc-pTyaTOug" alt="Lantern 26 softbox modifier" class="w-12 h-12 rounded-sm object-cover shrink-0 border border-outline" data-stitch-original-src="9beba17ce5232807===../../images/gear_lantern_26.jpg">
+                <div class="min-w-0 flex-1">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Lantern 26</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">65cm Omnidirectional Softbox</p>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+              </article>
+
+              <!-- Gear 5 -->
+              <article draggable="true" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-high border border-outline hover:border-primary cursor-grab transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-mdXnwYU_tcRR69rsW8hpR7Rv7UOcB2cYA_FE1SoqvL15AZIlskMXqWzrsouU5Kgt9VLCc5G8HAujNwsTit3sASmfaKFY6enUjPaU6Bi0dNxqKWCRWDqL5pKbeeOrHQPQzao5nFxkhWGyUyQNwX-37cD8y1RIhJUJ9ysF8qqpaFhb8WfBk-d4gvITE-kuVIRznw1ixgwyj3s8qoMpEzipAW4fwf2nTo4hTUirIMuwQquEiKgvNFEaDg" alt="Glass MC Desk" class="w-12 h-12 rounded-sm object-cover shrink-0 border border-outline" data-stitch-original-src="21998c5769581177===../../images/gear_glass_desk.jpg">
+                <div class="min-w-0 flex-1">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Glass MC Desk</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1,600 mm Smoked Tempered</p>
+                </div>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+              </article>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 3. CENTER CANVAS (Fluid Workspace) -->
+      <main class="flex-1 bg-surface-container-lowest relative flex flex-col justify-between p-gutter-lg overflow-hidden min-w-0">
+
+        <!-- Canvas Header Meta Strip -->
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-sm bg-surface-container border border-outline">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">videocam</span>
+              <span id="viewport-mode-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">16:9 Broadcast Feed • Cam A (24mm)</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">4,200 × 2,500 mm Calibration Grid</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">REC 4K DCI • 25fps</span>
+          </div>
+        </div>
+
+        <!-- Architectural Rulers + 16:9 Viewport Container -->
+        <div class="flex-1 flex items-center justify-center my-gutter-sm">
+          <div id="canvas-stage" class="w-full max-w-4xl flex flex-col">
+
+            <!-- Horizontal Millimeter Ruler (0 to 4,200 mm) -->
+            <div class="flex items-end pl-10 pb-1">
+              <div class="w-full flex items-end justify-between border-b border-outline-variant pb-1 px-1">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">0</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">900</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">1,600</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">2,100</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">3,300</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">4,200 mm</span>
+              </div>
+            </div>
+
+            <!-- Vertical Ruler + 16:9 Viewport -->
+            <div class="flex items-stretch">
+              <!-- Vertical Millimeter Ruler (0 to 2,500 mm) -->
+              <div class="w-10 pr-1.5 flex flex-col justify-between items-end border-r border-outline-variant py-1 shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">2,500</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warning">1,600</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">1,200</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">200</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">0</span>
+              </div>
+
+              <!-- 16:9 Broadcast Camera Preview Viewport -->
+              <div id="viewport-frame" class="relative flex-1 aspect-video bg-surface-container overflow-hidden border border-outline-variant rounded-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD4Ff9SmwPccZ3Bj_Tbd1GaVOD7TtJZjUXt3OSztRwc1DxyCnZEGdn4Se8guHCwBuO-O55A7IO_29XnWmwo3RHMZmXn1NuhiwypKJp5dJ_oJ3Q3JJjKps_8KBg8rj71ux9UKPp7G3oqrPUNO5ckwUNlyw297ETrbLOH3-2I-BG3Vbjjqp-Smm7IUp37hNeJyKo3Z02EG6WE_CKMCKKt1Cl66n6p8iX4W1101Y-we0kIIdNyco_MTs9Gf6crKpo" alt="16:9 broadcast camera preview of dark luxury livestream studio wall with travertine wave arch and walnut fluted wings" class="w-full h-full object-cover transition-transform duration-panel-transition" id="studio-preview-img" data-stitch-original-src="f27bd0c0c71ede65===../../images/studio_wall_preview.jpg">
+
+                <!-- Subtle Vignette Scrim for Overlay Readability -->
+                <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/70 via-transparent to-surface-container-lowest/40 pointer-events-none"></div>
+
+                <!-- Overlay 1: Red/Amber Dashed Line at 1,600 mm (36% from top) -->
+                <div id="overlay-guides" class="absolute inset-0 pointer-events-none">
+                  <div class="absolute left-0 right-0 border-t-2 border-dashed border-warning flex justify-end pr-gutter-sm" style="top: 36%;">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-surface-container-lowest/90 text-warning px-1.5 py-0.5 rounded-sm -mt-3 border border-warning/40">
+                      1,600 mm — Max Relief Height / Camera Top Crop
+                    </span>
+                  </div>
+
+                  <!-- Center Crosshair & MC Head & Shoulders Safe Zone (45-55% X, 11-38% Y) -->
+                  <div class="absolute border border-dashed border-primary/90 bg-primary/10 rounded-sm flex flex-col items-center justify-end p-1" style="left: 43%; width: 14%; top: 14%; height: 28%;">
+                    <!-- Center Crosshair -->
+                    <div class="w-3 h-3 relative mb-auto mt-auto">
+                      <span class="absolute left-1/2 top-0 bottom-0 w-px bg-primary"></span>
+                      <span class="absolute top-1/2 left-0 right-0 h-px bg-primary"></span>
+                    </div>
+                  </div>
+                  <div class="absolute left-1/2 -translate-x-1/2" style="top: 43%;">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-surface-container-lowest/90 text-on-primary-container px-2 py-0.5 rounded-sm border border-primary/50 whitespace-nowrap">
+                      MC Head &amp; Shoulders Safe Zone: 45–55% X, 11–38% Y
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Overlay 2: 16:9 Camera Safe Frame Brackets -->
+                <div id="overlay-safe-frame" class="absolute inset-4 border border-on-surface/30 pointer-events-none">
+                  <span class="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-primary"></span>
+                  <span class="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-primary"></span>
+                  <span class="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-primary"></span>
+                  <span class="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-primary"></span>
+                </div>
+
+                <!-- Overlay 3: Print Panel Cuts (900 / 2,100 / 3,300 mm) -->
+                <div id="overlay-panel-cuts" class="absolute inset-0 pointer-events-none hidden">
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-error/80 pl-1 pt-1" style="left: 21.4%;">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-surface-container-lowest/90 text-error px-1 py-0.5 rounded-sm inline-block">900 mm</span>
+                  </div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-error/80 pl-1 pt-1" style="left: 50%;">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-surface-container-lowest/90 text-error px-1 py-0.5 rounded-sm inline-block">2,100 mm</span>
+                  </div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-error/80 pl-1 pt-1" style="left: 78.6%;">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-surface-container-lowest/90 text-error px-1 py-0.5 rounded-sm inline-block">3,300 mm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Floating Toolbar inside Canvas -->
+        <div class="flex justify-center pt-gutter-sm">
+          <div class="inline-flex flex-wrap items-center gap-gutter-xs p-1.5 rounded-md bg-surface-container border border-outline shadow-lg">
+            <!-- Zoom Controls -->
+            <div class="flex items-center gap-1 pr-gutter-sm border-r border-outline">
+              <button id="btn-zoom-out" type="button" aria-label="Zoom out" class="w-7 h-7 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <span id="zoom-readout" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface px-1.5">100%</span>
+              <button id="btn-zoom-in" type="button" aria-label="Zoom in" class="w-7 h-7 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+
+            <!-- Toggle Grid/Guides -->
+            <button id="btn-toggle-guides" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-primary-container text-on-primary-container border border-primary/50 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">grid_on</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Grid / Guides</span>
+            </button>
+
+            <!-- Toggle Camera Safe Frame (16:9) -->
+            <button id="btn-toggle-safeframe" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-primary-container text-on-primary-container border border-primary/50 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">crop_16_9</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Camera Safe Frame (16:9)</span>
+            </button>
+
+            <!-- Toggle Print Panel Cuts -->
+            <button id="btn-toggle-cuts" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_cut</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Print Panel Cuts (900 / 2,100 / 3,300 mm)</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- 4. RIGHT INSPECTOR PANEL (320px width — Architectural & Camera Specs) -->
+      <aside aria-label="Architectural and Camera Specs" class="w-full lg:w-80 shrink-0 bg-surface-container border-t lg:border-t-0 lg:border-l border-outline flex flex-col divide-y divide-outline">
+        <!-- Section 1: Camera & Framing Simulation -->
+        <section class="p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm uppercase text-on-surface">Camera &amp; Framing Simulation</h2>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">photo_camera</span>
+          </div>
+
+          <div class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sensor</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">Full Frame (36×24mm)</span>
+          </div>
+
+          <!-- Focal Length Segmented Buttons -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Focal Length</span>
+            <div class="grid grid-cols-4 gap-1 p-1 rounded bg-surface-container-lowest border border-outline" role="group" aria-label="Focal length presets">
+              <button type="button" data-focal="18" class="focal-btn py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-mono text-mono-md transition-colors duration-state-change">18mm</button>
+              <button type="button" data-focal="20" class="focal-btn py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-mono text-mono-md transition-colors duration-state-change">20mm</button>
+              <button type="button" data-focal="24" class="focal-btn py-1 rounded-sm bg-primary text-on-primary font-mono text-mono-md font-semibold transition-colors duration-state-change">24mm</button>
+              <button type="button" data-focal="28" class="focal-btn py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-mono text-mono-md transition-colors duration-state-change">28mm</button>
+            </div>
+          </div>
+
+          <!-- Distance to Wall & Camera Height Sliders -->
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-distance" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Distance to Wall</label>
+                <span id="readout-distance" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">3.0 m</span>
+              </div>
+              <input id="slider-distance" type="range" min="1.8" max="5.0" step="0.1" value="3.0" class="deka-slider w-full">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-height" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Camera Height</label>
+                <span id="readout-height" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">1.65 m</span>
+              </div>
+              <input id="slider-height" type="range" min="1.10" max="2.10" step="0.05" value="1.65" class="deka-slider w-full">
+            </div>
+          </div>
+
+          <!-- Live Readout Pill -->
+          <div class="px-gutter-sm py-gutter-xs rounded bg-primary-container border border-primary/50 flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[15px] text-primary shrink-0" aria-hidden="true">aspect_ratio</span>
+            <span id="captured-frame-pill" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container">
+              Captured Frame: 4.50m × 2.53m (Crop recommended)
+            </span>
+          </div>
+        </section>
+
+        <!-- Section 2: Design Preset & Material BOM -->
+        <section class="p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm uppercase text-on-surface">Design Preset &amp; Material BOM</h2>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">layers</span>
+          </div>
+
+          <!-- Preset Selector Cards -->
+          <div class="flex flex-col gap-gutter-xs">
+            <button type="button" data-preset="1" class="preset-card text-left px-gutter-sm py-gutter-sm rounded bg-surface-container-high border border-outline hover:border-outline-variant flex items-center justify-between transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Opt 1: Recessed Frame</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Select</span>
+            </button>
+
+            <!-- COMPONENT: card-interactive-2 -->
+            <button type="button" data-preset="2" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="preset-card text-left px-gutter-sm py-gutter-sm rounded bg-primary-container border border-primary flex items-center justify-between transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container font-semibold">Opt 2: Sweeping Wave</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary font-semibold">Active</span>
+            </button>
+
+            <button type="button" data-preset="3" class="preset-card text-left px-gutter-sm py-gutter-sm rounded bg-surface-container-high border border-outline hover:border-outline-variant flex items-center justify-between transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Opt 3: Split V-Wings</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Select</span>
+            </button>
+          </div>
+
+          <!-- Material Swatches -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Material Swatches</span>
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-high border border-outline">
+                <span class="w-4 h-4 rounded-sm shrink-0 border border-outline-variant" style="background-color: #C7B9A5;" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-tight">Honed Roman Travertine</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-high border border-outline">
+                <span class="w-4 h-4 rounded-sm shrink-0 border border-outline-variant" style="background-color: #3D281D;" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-tight">Smoked Espresso Walnut</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-high border border-outline">
+                <span class="w-4 h-4 rounded-sm shrink-0 bg-primary border border-outline-variant" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-tight">Champagne Bronze Accent</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs p-gutter-xs rounded bg-surface-container-high border border-outline">
+                <span class="w-4 h-4 rounded-sm shrink-0 bg-surface-container-lowest border border-outline-variant" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface leading-tight">Black Fabric Floor</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Print & Seam Telemetry -->
+        <section class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm uppercase text-on-surface">Print &amp; Seam Telemetry</h2>
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
+          </div>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded bg-surface-container-high border border-outline p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Clip-free Gamut</p>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">[6, 247]</p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-semibold">PASS</span>
+          </article>
+
+          <article class="rounded bg-surface-container-high border border-outline p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Seam Continuity Delta</p>
+              <p id="seam-delta-value" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">0.000 RGB</p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Target &lt; 0.80</span>
+          </article>
+        </section>
+
+      </aside>
+    </div>
+  </div>
+
+  <!-- Interactive Studio Controls Script -->
+  <script>
+    (function () {
+      // 1. Left Sidebar Tabs
+      const tabLayers = document.getElementById('tab-wall-layers');
+      const tabGear = document.getElementById('tab-studio-gear');
+      const panelLayers = document.getElementById('panel-wall-layers');
+      const panelGear = document.getElementById('panel-studio-gear');
+
+      function activateSidebarTab(activeTab, inactiveTab, showPanel, hidePanel) {
+        activeTab.setAttribute('aria-selected', 'true');
+        activeTab.setAttribute('tabindex', '0');
+        activeTab.classList.add('border-primary', 'text-primary');
+        activeTab.classList.remove('border-transparent', 'text-on-surface-variant');
+
+        inactiveTab.setAttribute('aria-selected', 'false');
+        inactiveTab.setAttribute('tabindex', '-1');
+        inactiveTab.classList.remove('border-primary', 'text-primary');
+        inactiveTab.classList.add('border-transparent', 'text-on-surface-variant');
+
+        showPanel.classList.remove('hidden');
+        hidePanel.classList.add('hidden');
+      }
+
+      tabLayers.addEventListener('click', function () {
+        activateSidebarTab(tabLayers, tabGear, panelLayers, panelGear);
+      });
+      tabGear.addEventListener('click', function () {
+        activateSidebarTab(tabGear, tabLayers, panelGear, panelLayers);
+      });
+
+      // 2. Layer Visibility & Lock Toggles
+      document.querySelectorAll('.toggle-eye').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const icon = btn.querySelector('.material-symbols-outlined');
+          const visible = icon.textContent.trim() === 'visibility';
+          icon.textContent = visible ? 'visibility_off' : 'visibility';
+          btn.closest('.layer-row').classList.toggle('opacity-50', visible);
+        });
+      });
+      document.querySelectorAll('.toggle-lock').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const icon = btn.querySelector('.material-symbols-outlined');
+          const locked = icon.textContent.trim() === 'lock';
+          icon.textContent = locked ? 'lock_open' : 'lock';
+        });
+      });
+
+      // 3. Top View Mode Segmented Control
+      const viewModeLabel = document.getElementById('viewport-mode-label');
+      const modeNames = {
+        elevation: '2D Architectural Elevation • 4,000 × 2,500 mm',
+        framing: '16:9 Broadcast Feed • Cam A (24mm)',
+        floorplan: '3D Studio Floor Plan • Top-Down Rig',
+        print: 'Print Split Schedule • 4 Panels @ 150 DPI'
+      };
+      document.querySelectorAll('.view-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.view-mode-btn').forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('text-on-surface-variant');
+          const mode = btn.getAttribute('data-view-mode');
+          viewModeLabel.textContent = modeNames[mode] || modeNames.framing;
+        });
+      });
+
+      // 4. Canvas Bottom Floating Toolbar Toggles & Zoom
+      const overlayGuides = document.getElementById('overlay-guides');
+      const overlaySafeFrame = document.getElementById('overlay-safe-frame');
+      const overlayPanelCuts = document.getElementById('overlay-panel-cuts');
+
+      function bindOverlayToggle(btnId, targetEl) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', function () {
+          const pressed = btn.getAttribute('aria-pressed') === 'true';
+          btn.setAttribute('aria-pressed', String(!pressed));
+          targetEl.classList.toggle('hidden', pressed);
+          btn.classList.toggle('bg-primary-container', !pressed);
+          btn.classList.toggle('text-on-primary-container', !pressed);
+          btn.classList.toggle('border-primary/50', !pressed);
+          btn.classList.toggle('bg-surface-container-high', pressed);
+          btn.classList.toggle('text-on-surface-variant', pressed);
+          btn.classList.toggle('border-outline', pressed);
+        });
+      }
+
+      bindOverlayToggle('btn-toggle-guides', overlayGuides);
+      bindOverlayToggle('btn-toggle-safeframe', overlaySafeFrame);
+      bindOverlayToggle('btn-toggle-cuts', overlayPanelCuts);
+
+      let zoom = 100;
+      const zoomReadout = document.getElementById('zoom-readout');
+      const previewImg = document.getElementById('studio-preview-img');
+      document.getElementById('btn-zoom-in').addEventListener('click', function () {
+        zoom = Math.min(150, zoom + 10);
+        zoomReadout.textContent = zoom + '%';
+        previewImg.style.transform = 'scale(' + (zoom / 100) + ')';
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', function () {
+        zoom = Math.max(80, zoom - 10);
+        zoomReadout.textContent = zoom + '%';
+        previewImg.style.transform = 'scale(' + (zoom / 100) + ')';
+      });
+
+      // 5. Camera & Framing Simulation (Focal Length + Sliders)
+      let currentFocal = 24;
+      const sliderDistance = document.getElementById('slider-distance');
+      const sliderHeight = document.getElementById('slider-height');
+      const readoutDistance = document.getElementById('readout-distance');
+      const readoutHeight = document.getElementById('readout-height');
+      const capturedPill = document.getElementById('captured-frame-pill');
+
+      function updateFramingCalc() {
+        const d = parseFloat(sliderDistance.value);
+        const h = parseFloat(sliderHeight.value);
+        readoutDistance.textContent = d.toFixed(1) + ' m';
+        readoutHeight.textContent = h.toFixed(2) + ' m';
+        // Full Frame 36mm x 20.25mm (16:9 crop)
+        const widthM = (36 / currentFocal) * d;
+        const heightM = widthM * (9 / 16);
+        const note = widthM > 4.0 ? 'Crop recommended' : 'Within 4.0m wall';
+        capturedPill.textContent = 'Captured Frame: ' + widthM.toFixed(2) + 'm × ' + heightM.toFixed(2) + 'm (' + note + ')';
+      }
+
+      document.querySelectorAll('.focal-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.focal-btn').forEach(function (b) {
+            b.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
+          btn.classList.remove('text-on-surface-variant');
+          currentFocal = parseInt(btn.getAttribute('data-focal'), 10);
+          updateFramingCalc();
+        });
+      });
+
+      sliderDistance.addEventListener('input', updateFramingCalc);
+      sliderHeight.addEventListener('input', updateFramingCalc);
+
+      // 6. Preset Selector Cards
+      document.querySelectorAll('.preset-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('.preset-card').forEach(function (c) {
+            c.classList.remove('bg-primary-container', 'border-primary');
+            c.classList.add('bg-surface-container-high', 'border-outline');
+            const badge = c.querySelector('span:last-child');
+            badge.textContent = 'Select';
+            badge.classList.remove('text-primary', 'font-semibold');
+            badge.classList.add('text-on-surface-variant');
+          });
+          card.classList.add('bg-primary-container', 'border-primary');
+          card.classList.remove('bg-surface-container-high', 'border-outline');
+          const badge = card.querySelector('span:last-child');
+          badge.textContent = 'Active';
+          badge.classList.add('text-primary', 'font-semibold');
+          badge.classList.remove('text-on-surface-variant');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
